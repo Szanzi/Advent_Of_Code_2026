@@ -4,4 +4,5 @@ project(Advent_Of_Code_2026)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(Advent_Of_Code_2026 "day 1/main.cpp"
-        "day 2/day 2.cpp")
+        "day 2/day 2.cpp"
+        "day3/day 3.cpp")
