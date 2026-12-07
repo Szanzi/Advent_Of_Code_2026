@@ -9,4 +9,5 @@ add_executable(Advent_Of_Code_2026 "day 1/main.cpp"
         "day4/day 4.cpp"
         "Day 4 FFT/day 4 FFT.cpp"
         "day5/day 5.cpp"
-        "day 6/day 6.cpp")
+        "day 6/day 6.cpp"
+        day7/day7.cpp)
