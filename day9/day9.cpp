@@ -73,7 +73,8 @@ inline bool inside(int i, int j) {
     return i >= 0 && i < n && j >= 0 && j < m;
 }
 
-void propagateP1(vector<uint8_t> &must, vector<uint8_t> &cant, bool changed) {
+void propagateP1(vector<uint8_t> &must, vector<uint8_t> &cant) {
+    bool changed = true;
     while (changed) {
         changed = false;
         for (int i = 0; i < n; i++) {
@@ -165,11 +166,91 @@ void solveP1() {
     vector<uint8_t> must(n * m, 0);
     vector<uint8_t> cant(n * m, 0);
     setup(must, cant);
-    bool changed = true;
-    propagateP1(must, cant, changed);
+    propagateP1(must, cant);
     getScoreP1(must);
 }
 
+
+struct DSU {
+    vector<int> p, sz;
+    DSU(int N) : p(N), sz(N, 1) {
+        iota(p.begin(), p.end(), 0);
+    }
+    int find(int x) {
+        return p[x] == x ? x : p[x] = find(p[x]);
+    }
+    void unite(int x, int y) {
+        x = find(x);
+        y = find(y);
+        if (x == y) return;
+        if (sz[x] < sz[y]) swap(x, y);
+        p[y] = x;
+        sz[x] += sz[y];
+    }
+};
+
+bool forbidPrematureLoops(const vector<uint8_t> &must, vector<uint8_t> &cant, int total_traces) {
+    DSU dsu(n * m);
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            if (grid[i][j] == '#') continue;
+            int idx = i * m + j;
+            if (j + 1 < m && (must[idx] & east))  dsu.unite(idx, idx + 1);
+            if (i + 1 < n && (must[idx] & south)) dsu.unite(idx, idx + m);
+        }
+    }
+
+    bool changed = false;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            if (grid[i][j] == '#') continue;
+            int idx = i * m + j;
+
+            if (j + 1 < m && grid[i][j + 1] != '#' && !(must[idx] & east) && !(cant[idx] & east)) {
+                int r = dsu.find(idx);
+                if (r == dsu.find(idx + 1) && dsu.sz[r] < total_traces) {
+                    cant[idx] |= east;
+                    cant[idx + 1] |= west;
+                    changed = true;
+                }
+            }
+            if (i + 1 < n && grid[i + 1][j] != '#' && !(must[idx] & south) && !(cant[idx] & south)) {
+                int r = dsu.find(idx);
+                if (r == dsu.find(idx + m) && dsu.sz[r] < total_traces) {
+                    cant[idx] |= south;
+                    cant[idx + m] |= north;
+                    changed = true;
+                }
+            }
+        }
+    }
+    return changed;
+}
+
+void solveP2() {
+    vector<uint8_t> must(n * m, 0);
+    vector<uint8_t> cant(n * m, 0);
+    setup(must, cant);
+
+    int total_traces = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            if (grid[i][j] != '#') total_traces++;
+
+    do {
+        propagateP1(must, cant);
+    } while (forbidPrematureLoops(must, cant, total_traces));
+
+    // int undecided = 0;
+    // for (int i = 0; i < n; i++)
+    //     for (int j = 0; j < m; j++)
+    //         if (grid[i][j] != '#' && __builtin_popcount(must[i * m + j]) != 2)
+    //             undecided++;
+    //
+    // cout << undecided << "\n";
+    getScoreP1(must);
+}
 int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -182,4 +263,5 @@ int main() {
     n = grid.size();
     m = grid[0].size();
     solveP1();
+    solveP2();
 }
