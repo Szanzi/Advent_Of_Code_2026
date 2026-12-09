@@ -5,6 +5,7 @@
 
 using namespace std;
 int n, m;
+vector<string> grid;
 // North = 1, South = 2, East = 4, West = 8 can be represented by uint8_t
 constexpr uint8_t north = 0b0001;
 constexpr uint8_t south = 0b0010;
@@ -26,7 +27,7 @@ constexpr uint8_t flip_dir(uint8_t d) {
     return east;
 }
 
-void setup(const vector<string> &grid, int n, int m, vector<uint8_t> &must, vector<uint8_t> &cant) {
+void setup(vector<uint8_t> &must, vector<uint8_t> &cant) {
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < m; j++) {
             if (grid[i][j] == '#') {
@@ -72,7 +73,7 @@ inline bool inside(int i, int j) {
     return i >= 0 && i < n && j >= 0 && j < m;
 }
 
-void propagateP1(const vector<string> &grid, vector<uint8_t> &must, vector<uint8_t> &cant, bool changed) {
+void propagateP1(vector<uint8_t> &must, vector<uint8_t> &cant, bool changed) {
     while (changed) {
         changed = false;
         for (int i = 0; i < n; i++) {
@@ -134,12 +135,7 @@ void propagateP1(const vector<string> &grid, vector<uint8_t> &must, vector<uint8
     }
 }
 
-void solveP1(const vector<string>& grid) {
-    vector<uint8_t> must(n * m, 0);
-    vector<uint8_t> cant(n * m, 0);
-    setup(grid, n, m, must, cant);
-    bool changed = true;
-    propagateP1(grid, must, cant, changed);
+void getScoreP1(const vector<uint8_t>& must) {
     constexpr std::array<int64_t, 16> base_time = [] {
         array<int64_t, 16> t{};
         t[pipe]  = 2;   // | (3)
@@ -165,17 +161,25 @@ void solveP1(const vector<string>& grid) {
     cout << score << endl;
 }
 
+void solveP1() {
+    vector<uint8_t> must(n * m, 0);
+    vector<uint8_t> cant(n * m, 0);
+    setup(must, cant);
+    bool changed = true;
+    propagateP1(must, cant, changed);
+    getScoreP1(must);
+}
+
 int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
     cout.tie(nullptr);
     freopen("be.in", "r", stdin);
-    vector<string> grid;
     string line;
     while (getline(cin, line)) {
         grid.push_back(line);
     }
     n = grid.size();
     m = grid[0].size();
-    solveP1(grid);
+    solveP1();
 }
