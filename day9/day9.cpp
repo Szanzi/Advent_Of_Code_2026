@@ -4,7 +4,7 @@
 #include <bits/stdc++.h>
 
 using namespace std;
-int n, m;
+uint16_t n, m;
 vector<string> grid;
 // North = 1, South = 2, East = 4, West = 8 can be represented by uint8_t
 constexpr uint8_t north = 0b0001;
